@@ -3,6 +3,46 @@ const form = document.getElementById('chatForm');
 const question = document.getElementById('question');
 const trace = document.getElementById('trace');
 const sourceUsed = document.getElementById('sourceUsed');
+const shell = document.querySelector('.shell');
+const traceToggle = document.getElementById('traceToggle');
+const mobileTraceToggle = document.getElementById('mobileTraceToggle');
+const compactTraceLayout = window.matchMedia('(max-width: 1120px)');
+
+function setTraceOpen(open) {
+  if (compactTraceLayout.matches) {
+    shell.classList.toggle('trace-open', open);
+    mobileTraceToggle.setAttribute('aria-expanded', String(open));
+    traceToggle.setAttribute('aria-expanded', String(open));
+    traceToggle.setAttribute('aria-label', 'Close agent trace');
+    traceToggle.title = 'Close agent trace';
+    return;
+  }
+
+  shell.classList.toggle('trace-collapsed', !open);
+  traceToggle.setAttribute('aria-expanded', String(open));
+  traceToggle.setAttribute('aria-label', open ? 'Hide agent trace' : 'Show agent trace');
+  traceToggle.title = open ? 'Hide agent trace' : 'Show agent trace';
+}
+
+traceToggle.addEventListener('click', () => {
+  if (compactTraceLayout.matches) {
+    setTraceOpen(false);
+    return;
+  }
+  setTraceOpen(traceToggle.getAttribute('aria-expanded') !== 'true');
+});
+
+mobileTraceToggle.addEventListener('click', () => {
+  setTraceOpen(mobileTraceToggle.getAttribute('aria-expanded') !== 'true');
+});
+
+compactTraceLayout.addEventListener('change', () => {
+  shell.classList.remove('trace-open', 'trace-collapsed');
+  mobileTraceToggle.setAttribute('aria-expanded', 'false');
+  traceToggle.setAttribute('aria-expanded', 'true');
+  traceToggle.setAttribute('aria-label', 'Hide agent trace');
+  traceToggle.title = 'Hide agent trace';
+});
 
 function escapeHtml(s = '') {
   return s.replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
