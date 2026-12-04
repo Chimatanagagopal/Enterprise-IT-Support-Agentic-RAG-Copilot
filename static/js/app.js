@@ -122,6 +122,22 @@ function addMessage(role, text, source = '', citations = []) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+function addThinkingMessage() {
+  const message = document.createElement('div');
+  message.className = 'message assistant thinking-message';
+  message.setAttribute('role', 'status');
+  message.setAttribute('aria-live', 'polite');
+  message.innerHTML = `
+    <div class="avatar" aria-hidden="true">AI</div>
+    <div class="bubble thinking-bubble">
+      <span>Thinking through your request</span>
+      <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>`;
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+  return message;
+}
+
 function renderTrace(items = []) {
   trace.innerHTML = items.length
     ? items.map(x => `<div class="trace-item">${escapeHtml(x)}</div>`).join('')
@@ -131,10 +147,14 @@ function renderTrace(items = []) {
 async function askAgent(q) {
   addMessage('user', q);
   question.value = '';
+  const thinkingMessage = addThinkingMessage();
   renderTrace(['Running LangGraph workflow...']);
   sourceUsed.textContent = 'Running';
   const btn = form.querySelector('button');
+  const btnLabel = btn.textContent;
   btn.disabled = true;
+  btn.textContent = 'Thinking…';
+  form.setAttribute('aria-busy', 'true');
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
@@ -143,15 +163,19 @@ async function askAgent(q) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Request failed');
+    thinkingMessage.remove();
     addMessage('assistant', data.answer, data.source_used, data.citations || []);
     renderTrace(data.trace || []);
     sourceUsed.textContent = data.source_used;
   } catch (e) {
+    thinkingMessage.remove();
     addMessage('assistant', `Error: ${e.message}`);
     renderTrace(['Request failed']);
     sourceUsed.textContent = 'Error';
   } finally {
     btn.disabled = false;
+    btn.textContent = btnLabel;
+    form.removeAttribute('aria-busy');
   }
 }
 

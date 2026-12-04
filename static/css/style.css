@@ -223,6 +223,21 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 17px 5px 17px 17px;
   background: #eaf0ff;
 }
+.thinking-bubble { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.thinking-dots { display: inline-flex; gap: 3px; align-items: center; }
+.thinking-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: thinking-pulse 1.15s ease-in-out infinite;
+}
+.thinking-dots i:nth-child(2) { animation-delay: .16s; }
+.thinking-dots i:nth-child(3) { animation-delay: .32s; }
+@keyframes thinking-pulse {
+  0%, 60%, 100% { opacity: .35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
 .bubble p { margin: 3px 0; }
 .bubble br { display: none; }
 .bubble h2, .bubble h3, .bubble h4 { margin: 7px 0 4px; }
@@ -424,5 +439,10 @@ button { -webkit-tap-highlight-color: transparent; }
   .send-btn { min-height: 42px; padding: 0 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
